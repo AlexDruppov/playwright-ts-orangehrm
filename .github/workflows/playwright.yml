@@ -1,11 +1,16 @@
 name: Run Playwright tests
 on:
   push:
+  workflow_dispatch:
 
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: http://127.0.0.1:8081
+      USER: ${{ secrets.ORANGEHRM_USER || 'Admin' }}
+      PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD || 'Admin@_123' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,8 +28,26 @@ jobs:
         run: npm ci
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+      - name: Start OrangeHRM
+        run: docker compose up -d --wait --wait-timeout 180
+      - name: Wait for OrangeHRM to respond
+        run: |
+          for attempt in $(seq 1 60); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$BASE_URL/web/index.php/auth/login" || true)
+            if [[ "$status" =~ ^[23][0-9][0-9]$ ]]; then
+              echo "OrangeHRM is ready (HTTP $status)"
+              exit 0
+            fi
+            echo "Waiting for OrangeHRM ($attempt/60, HTTP ${status:-no response})"
+            sleep 5
+          done
+          docker compose logs --no-color
+          exit 1
       - name: Run Playwright tests
         run: npm test
+      - name: Show OrangeHRM logs on failure
+        if: failure()
+        run: docker compose logs --no-color
       - name: Upload Playwright reports and test results
         uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

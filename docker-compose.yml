@@ -12,12 +12,19 @@ services:
       MYSQL_PASSWORD: orangehrm
     ports:
       - "3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
 
   orangehrm:
     image: orangehrm/orangehrm
     container_name: orangehrm-app
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
       - "8081:80"
     environment:

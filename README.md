@@ -39,6 +39,17 @@ npm install
 
 Environment Variables
 
+GitHub Actions
+
+The `.github/workflows/playwright.yml` workflow runs on pushes or can be started
+manually from the GitHub Actions tab. It starts OrangeHRM and MariaDB with
+Docker Compose, waits for the login page, and then runs the Playwright tests.
+It uses `http://127.0.0.1:8081` as `BASE_URL`.
+
+The workflow defaults to the test credentials `Admin` / `Admin@_123`. If your
+OrangeHRM instance uses different credentials, add `ORANGEHRM_USER` and
+`ORANGEHRM_PASSWORD` as repository Actions secrets.
+
 Running Tests
 
 Run all tests:
