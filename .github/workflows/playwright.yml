@@ -1,7 +1,6 @@
 name: Run Playwright tests
 on:
   push:
-  pull_request:
 
 jobs:
   test:
