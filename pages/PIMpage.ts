@@ -27,7 +27,6 @@ export class PimPage extends BasePage {
         const date = this.page.locator(`//div[label[text()='${label}']]//following-sibling::div//p`)
         await expect(date).toHaveText(value)
     }
-
     async checkCandidateProfileInput(locator: Locator, value: string) {
         await expect(locator).toHaveValue(value)
     }
