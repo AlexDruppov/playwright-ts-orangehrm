@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BASE_URL: http://127.0.0.1:8081
-      USER: ${{ secrets.ORANGEHRM_USER || 'Admin' }}
-      PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD || 'Admin@_123' }}
+      USER: Admin
+      PASSWORD: Admin@_123
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +30,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Start OrangeHRM
         run: docker compose up -d --wait --wait-timeout 180
+      - name: Install OrangeHRM
+        run: |
+          docker compose cp .github/orangehrm-ci-install-config.yaml orangehrm:/var/www/html/installer/cli_install_config.yaml
+          docker compose exec -T orangehrm php /var/www/html/installer/cli_install.php
       - name: Wait for OrangeHRM to respond
         run: |
           for attempt in $(seq 1 60); do

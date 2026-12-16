@@ -43,12 +43,10 @@ GitHub Actions
 
 The `.github/workflows/playwright.yml` workflow runs on pushes or can be started
 manually from the GitHub Actions tab. It starts OrangeHRM and MariaDB with
-Docker Compose, waits for the login page, and then runs the Playwright tests.
-It uses `http://127.0.0.1:8081` as `BASE_URL`.
-
-The workflow defaults to the test credentials `Admin` / `Admin@_123`. If your
-OrangeHRM instance uses different credentials, add `ORANGEHRM_USER` and
-`ORANGEHRM_PASSWORD` as repository Actions secrets.
+Docker Compose, installs OrangeHRM into a fresh CI database, waits for the login
+page, and then runs the Playwright tests. It uses
+`http://127.0.0.1:8081` as `BASE_URL` and the test credentials `Admin` /
+`Admin@_123`; no GitHub secrets are required.
 
 Running Tests
 
